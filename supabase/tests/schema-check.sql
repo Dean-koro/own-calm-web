@@ -48,6 +48,10 @@ expected_columns (table_name, column_name, data_type, is_nullable) as (
     ('blocked_dates', 'blocked_by', 'uuid', 'NO')
 ),
 
+expected_column_privileges (grantee, table_name, column_name, privilege_type) as (
+  values ('authenticated', 'admins', 'id', 'SELECT')
+),
+
 -- The database numbers these rows itself. Admins take their id from Supabase Auth.
 expected_identities (table_name, column_name) as (
   values
@@ -183,6 +187,17 @@ where not exists (
     and columns.column_name = expected.column_name
     and columns.data_type = expected.data_type
     and columns.is_nullable = expected.is_nullable
+)
+
+union all
+select 'missing column privilege',
+  format('%s cannot select %s.%s', expected.grantee, expected.table_name, expected.column_name)
+from expected_column_privileges as expected
+where not has_column_privilege(
+  expected.grantee,
+  format('public.%I', expected.table_name),
+  expected.column_name,
+  expected.privilege_type
 )
 
 union all
