@@ -1,4 +1,5 @@
-import { useState } from 'react'
+// src/components/ClientCard.tsx
+import { useState, type KeyboardEvent } from 'react'
 import { Button } from './Button'
 import { ConfirmPanel } from './ConfirmPanel'
 import { LoadError } from './LoadError'
@@ -8,35 +9,73 @@ import { formatCount } from '../utils/format'
 import { formatPhone } from '../utils/format-phone'
 
 export type ClientActions = {
+  onSelect?: (client: Client) => void
   onGiveAccess: (client: Client) => void
   historyOf: (client: Client) => Promise<ClientHistory>
-  // Resolves once she is deleted; rejects with the reason it could not be done.
   onDelete: (client: Client) => Promise<void>
 }
 
 type ClientCardProps = {
   client: Client
   actions: ClientActions
+  isSelected?: boolean
 }
 
-export function ClientCard({ client, actions }: ClientCardProps) {
+export function ClientCard({ client, actions, isSelected = false }: ClientCardProps) {
+  const selectClient = () => actions.onSelect?.(client)
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      selectClient()
+    }
+  }
+
   return (
-    <article className="flex flex-col gap-space-sm rounded-xl border-2 border-outline-variant bg-surface-container-lowest p-space-md">
-      <h3 className="text-headline-sm text-on-surface">{client.name}</h3>
+    <article
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      aria-label={`Ver historial de ${client.name}`}
+      onClick={selectClient}
+      onKeyDown={handleKeyDown}
+      className={`flex cursor-pointer flex-col gap-space-sm rounded-xl border-2 p-space-md transition-colors ${
+        isSelected
+          ? 'border-primary bg-surface-container-low'
+          : 'border-outline-variant bg-surface-container-lowest hover:border-primary/60'
+      }`}
+    >
+      <div className="flex items-start justify-between gap-space-sm">
+        <h3 className="text-headline-sm text-on-surface">{client.name}</h3>
+        <span className="text-body-small text-primary">Ver historial</span>
+      </div>
+
       <p className="text-on-surface">{formatPhone(client.phone)}</p>
       <p className="text-on-surface-variant">
         {client.hasAppAccess ? 'Tiene acceso a la app' : 'Sin acceso a la app'}
       </p>
-      {client.hasAppAccess ? (
-        <Button icon="password" onClick={() => actions.onGiveAccess(client)} className="sm:self-start">
-          Cambiar NIP
-        </Button>
-      ) : (
-        <Button variant="primary" icon="key" onClick={() => actions.onGiveAccess(client)} className="sm:self-start">
-          Dar acceso a la app
-        </Button>
-      )}
-      <DeleteClient client={client} actions={actions} />
+
+      <div
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => e.stopPropagation()}
+        className="flex flex-col gap-space-sm"
+      >
+        {client.hasAppAccess ? (
+          <Button icon="password" onClick={() => actions.onGiveAccess(client)} className="sm:self-start">
+            Cambiar NIP
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            icon="key"
+            onClick={() => actions.onGiveAccess(client)}
+            className="sm:self-start"
+          >
+            Dar acceso a la app
+          </Button>
+        )}
+        <DeleteClient client={client} actions={actions} />
+      </div>
     </article>
   )
 }
@@ -48,7 +87,6 @@ type Deletion =
   | { step: 'deleting' }
   | { step: 'failed'; error: unknown }
 
-// The confirmation names what goes with her, so it waits for her counts first.
 function DeleteClient({ client, actions }: ClientCardProps) {
   const [deletion, setDeletion] = useState<Deletion>({ step: 'idle' })
 

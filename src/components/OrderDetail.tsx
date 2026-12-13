@@ -1,3 +1,4 @@
+// src/components/OrderDetail.tsx
 import { useState } from 'react'
 import type { CalendarDate } from '../utils/calendar-date'
 import { ActionError } from './ActionError'
@@ -6,6 +7,7 @@ import { useActionFailure } from '../hooks/useActionFailure'
 import { BUTTON_BASE_CLASSES, VARIANT_CLASSES } from '../utils/button-classes'
 import { Icon } from './Icon'
 import { ConfirmPanel } from './ConfirmPanel'
+import { OrderEditForm } from './OrderEditForm'
 import { formatDayLabel, formatPesos } from '../utils/format'
 import {
   isActive,
@@ -24,23 +26,34 @@ import { WHATSAPP_TAB } from '../utils/whatsapp-link'
 // Resolves once the order moved; rejects with the reason it could not.
 export type MoveOrder = (order: Order, status: OrderStatus) => Promise<void>
 
+// Resolves once the active order changes are saved; rejects with the reason they could not.
+export type EditOrder = (order: Order) => Promise<void>
+
 type OrderDetailProps = {
   // undefined until the admin chooses an order.
   order: Order | undefined
   today: CalendarDate
   onMove: MoveOrder
+  onEdit?: EditOrder
   onClose: () => void
 }
 
 // Beside the list it waits with a hint; on the phone it only shows once an order is chosen.
-export function OrderDetail({ order, today, onMove, onClose }: OrderDetailProps) {
+export function OrderDetail({ order, today, onMove, onEdit, onClose }: OrderDetailProps) {
   return (
     <section
       aria-label="Detalle del pedido"
       className={`flex min-w-0 flex-col gap-space-md @3xl:flex-[1_1_25rem] ${order ? '' : '@max-3xl:hidden'}`}
     >
       {order ? (
-        <ChosenOrder order={order} today={today} onMove={onMove} onClose={onClose} />
+        <ChosenOrder
+          key={order.ticket}
+          order={order}
+          today={today}
+          onMove={onMove}
+          onEdit={onEdit}
+          onClose={onClose}
+        />
       ) : (
         <p className="rounded-xl bg-surface-container-lowest p-6 text-on-surface-variant">
           Elige un pedido para ver su detalle.
@@ -54,11 +67,15 @@ type ChosenOrderProps = {
   order: Order
   today: CalendarDate
   onMove: MoveOrder
+  onEdit?: EditOrder
   onClose: () => void
 }
 
 // A finished order is read only: its ticket has ended.
-function ChosenOrder({ order, today, onMove, onClose }: ChosenOrderProps) {
+function ChosenOrder({ order, today, onMove, onEdit, onClose }: ChosenOrderProps) {
+  const [isEditing, setIsEditing] = useState(false)
+  const canEdit = isActive(order) && onEdit !== undefined
+
   return (
     <>
       {/* Visible only when the detail is its own screen; focusing it there scrolls the screen to its top. */}
@@ -68,10 +85,28 @@ function ChosenOrder({ order, today, onMove, onClose }: ChosenOrderProps) {
       <div className="flex flex-col gap-5 rounded-[22px] bg-surface-container-lowest p-6 shadow-card">
         <OrderHeader order={order} />
         {order.status !== 'cancelled' && <OrderProgress current={stepOf(order.status)} />}
-        {isActive(order) && <MoveForward order={order} onMove={onMove} />}
+        {isActive(order) && !isEditing && <MoveForward order={order} onMove={onMove} />}
       </div>
-      <OrderFacts order={order} today={today} />
-      {isActive(order) && <StepBackOrCancel order={order} onMove={onMove} />}
+
+      {isEditing && onEdit !== undefined ? (
+        <OrderEditForm
+          order={order}
+          onSave={onEdit}
+          onSaved={() => setIsEditing(false)}
+          onCancel={() => setIsEditing(false)}
+        />
+      ) : (
+        <>
+          <OrderFacts order={order} today={today} />
+          {canEdit && (
+            <Button icon="edit" onClick={() => setIsEditing(true)} className="self-start">
+              Editar datos del pedido
+            </Button>
+          )}
+        </>
+      )}
+
+      {isActive(order) && !isEditing && <StepBackOrCancel order={order} onMove={onMove} />}
     </>
   )
 }

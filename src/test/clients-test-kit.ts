@@ -5,6 +5,9 @@ import type { ClientsRepository, EnrollmentOutcome } from '../services/clients-r
 import type { Client } from '../types/client'
 import type { Enrollment } from '../utils/enrollment'
 import { InMemoryClientsRepository } from './in-memory-clients-repository'
+import { InMemoryOrdersRepository } from './in-memory-orders-repository'
+import { InMemoryAgendaRepository } from './in-memory-agenda-repository'
+import type { WeeklySchedule } from '../utils/schedule'
 import { ClientsPage } from '../pages/ClientsPage'
 
 // Unsorted on purpose: a plain sort would put "Ángela" last.
@@ -39,7 +42,22 @@ export class RefusingRemovalClientsRepository extends InMemoryClientsRepository 
 export function renderClients(
   repository: ClientsRepository = new InMemoryClientsRepository(CLIENTS),
 ): ClientsRepository {
-  render(createElement(ClientsPage, { repository }))
+  const schedule: WeeklySchedule = {
+    monday: { isOpen: false },
+    tuesday: { isOpen: false },
+    wednesday: { isOpen: false },
+    thursday: { isOpen: false },
+    friday: { isOpen: false },
+    saturday: { isOpen: false },
+    sunday: { isOpen: false },
+  }
+  render(
+    createElement(ClientsPage, {
+      repository,
+      ordersRepository: new InMemoryOrdersRepository([]),
+      agendaRepository: new InMemoryAgendaRepository({ schedule, appointments: [] }),
+    }),
+  )
   return repository
 }
 

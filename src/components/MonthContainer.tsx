@@ -5,7 +5,7 @@ import { pendingAppointments } from '../services/appointments-awaiting-order'
 import type { OrdersRepository } from '../services/orders-repository'
 import type { Order } from '../utils/order'
 import { FinishedNotice } from './FinishedNotice'
-import type { MoveOrder } from './OrderDetail'
+import type { EditOrder, MoveOrder } from './OrderDetail'
 import { addMonths, firstDayOfMonth, momentInCancun, type CalendarDate } from '../utils/calendar-date'
 import { PeriodChanger } from './PeriodChanger'
 import { formatMonthLabel } from '../utils/format'
@@ -32,6 +32,7 @@ type MonthContainerProps = {
   onDateChange: (date: CalendarDate) => void
   onOpenDay: (date: CalendarDate) => void
   onMoveOrder: MoveOrder
+  onEditOrder?: EditOrder
 }
 
 // The month beside the chosen chip's detail. Below the split width (the @container's
@@ -47,6 +48,7 @@ export function MonthContainer({
   onDateChange,
   onOpenDay,
   onMoveOrder,
+  onEditOrder,
 }: MonthContainerProps) {
   const currentMoment = momentInCancun(now())
   const today = currentMoment.date
@@ -127,6 +129,7 @@ export function MonthContainer({
           }
           onCancelAppointment={cancelAppointment}
           onMoveOrder={movingWithNotice(onMoveOrder)}
+          onEditOrder={onEditOrder}
           onClose={() => choose(undefined)}
         />
       </div>

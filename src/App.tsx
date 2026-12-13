@@ -52,7 +52,13 @@ function PageContent({
     case 'catalogo':
       return <CatalogPage repository={catalogRepository} />
     case 'clientes':
-      return <ClientsPage repository={clientsRepository} />
+      return (
+        <ClientsPage
+          repository={clientsRepository}
+          ordersRepository={ordersRepository}
+          agendaRepository={agendaRepository}
+        />
+      )
     default:
       return null
   }

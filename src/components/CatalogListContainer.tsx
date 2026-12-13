@@ -47,12 +47,20 @@ function ServiceSections({ services, actions }: { services: Service[]; actions: 
   return (
     <>
       <h2 className="text-headline-lg text-on-surface">Servicios activos</h2>
-      <ServiceList label="Servicios activos" services={services.filter((service) => service.isActive)} actions={actions} />
+      <ServiceList
+        label="Servicios activos"
+        services={services.filter((service) => service.isActive)}
+        actions={actions}
+      />
       {inactive.length > 0 && (
         <>
           <h2 className="text-headline-lg text-on-surface">Servicios desactivados</h2>
           <p className="text-on-surface-variant">Los clientes no los ven en la app.</p>
-          <ServiceList label="Servicios desactivados" services={inactive} actions={actions} />
+          <ServiceList
+            label="Servicios desactivados"
+            services={inactive}
+            actions={actions}
+          />
         </>
       )}
     </>

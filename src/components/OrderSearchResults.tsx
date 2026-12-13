@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { orderKey, type Order } from '../utils/order'
 import { FinishedNotice } from './FinishedNotice'
-import { OrderDetail, type MoveOrder } from './OrderDetail'
+import { OrderDetail, type EditOrder, type MoveOrder } from './OrderDetail'
 import { noOrderWithTicket, SEARCH_RESULTS_LABEL, withTicket } from '../utils/order-listing'
 import { OrderRows } from './OrderRows'
 import type { CalendarDate } from '../utils/calendar-date'
@@ -15,11 +15,20 @@ type OrderSearchResultsProps = {
   ticket: string
   today: CalendarDate
   onMove: MoveOrder
+  onEdit?: EditOrder
   onClose: () => void
 }
 
 // The orders with that ticket, whatever the filter, beside the chosen one's detail.
-export function OrderSearchResults({ orders, loadError, ticket, today, onMove, onClose }: OrderSearchResultsProps) {
+export function OrderSearchResults({
+  orders,
+  loadError,
+  ticket,
+  today,
+  onMove,
+  onEdit,
+  onClose,
+}: OrderSearchResultsProps) {
   const { chosenKey, notice, choose, movingWithNotice } = useChosenDetail()
   if (loadError) return <div className="mt-space-lg">{loadError}</div>
   if (orders === undefined) return <p className="mt-space-lg text-on-surface-variant">Cargando los pedidos…</p>
@@ -47,6 +56,7 @@ export function OrderSearchResults({ orders, loadError, ticket, today, onMove, o
             order={chosen}
             today={today}
             onMove={movingWithNotice(onMove)}
+            onEdit={onEdit}
             onClose={() => choose(undefined)}
           />
         )}

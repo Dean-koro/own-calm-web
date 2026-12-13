@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Appointment } from '../types/appointment'
 import { AppointmentDetail } from './AppointmentDetail'
-import { OrderDetail, type MoveOrder } from './OrderDetail'
+import { OrderDetail, type EditOrder, type MoveOrder } from './OrderDetail'
 import type { CancunMoment } from '../utils/calendar-date'
 import type { CalendarEntry } from '../utils/calendar-entries'
 
@@ -14,6 +14,7 @@ type EntryDetailProps = {
   onCancelAppointment: (ticket: string) => Promise<void>
   onMoveOrder: MoveOrder
   onClose: () => void
+  onEditOrder?: EditOrder
 }
 
 // The same detail the day and the orders list show, 360px beside the month. Below the
@@ -24,6 +25,7 @@ export function EntryDetail({
   nothingChosen,
   onCancelAppointment,
   onMoveOrder,
+  onEditOrder,
   onClose,
 }: EntryDetailProps) {
   return (
@@ -43,7 +45,13 @@ export function EntryDetail({
         />
       )}
       {entry?.kind === 'order' && (
-        <OrderDetail order={entry.order} today={now.date} onMove={onMoveOrder} onClose={onClose} />
+        <OrderDetail
+          order={entry.order}
+          today={now.date}
+          onMove={onMoveOrder}
+          onEdit={onEditOrder}
+          onClose={onClose}
+        />
       )}
     </div>
   )

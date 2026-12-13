@@ -25,6 +25,13 @@ export function isActive({ status }: Order): boolean {
   return status !== 'delivered' && status !== 'cancelled'
 }
 
+export const EDITABLE_STATUSES: OrderStatus[] = [
+  'received',
+  'inProgress',
+  'ready',
+  'onTheWay',
+]
+
 // On the Listo step, whether or not the client said she is on the way.
 export function isReadyForPickup({ status }: Order): boolean {
   return status === 'ready' || status === 'onTheWay'

@@ -49,6 +49,9 @@ export function CalendarScreen({
   const moveOrder = (order: Order, status: OrderStatus) =>
     ordersRepository.updateActiveOrder({ ...order, status }).then(reloadOrders)
 
+  const editOrder = (updated: Order) =>
+    ordersRepository.updateActiveOrder(updated).then(reloadOrders)
+
   const changeView = (newView: CalendarView) => {
     setSearchedTicket(undefined)
     onViewChange(newView)
@@ -82,6 +85,7 @@ export function CalendarScreen({
           ticket={searchedTicket}
           today={today}
           onMove={moveOrder}
+          onEdit={editOrder}
           onClose={() => setSearchedTicket(undefined)}
         />
       ) : (
@@ -98,6 +102,7 @@ export function CalendarScreen({
               onDateChange={onDateChange}
               onOpenDay={openDay}
               onMoveOrder={moveOrder}
+              onEditOrder={editOrder}
             />
           )}
           {view === 'week' && (
@@ -119,7 +124,6 @@ const VIEWS = [
 ] as const
 
 type CalendarToolbarProps = {
-  // undefined while the orders load.
   summary: string | undefined
   view: CalendarView
   filter: CalendarFilter
@@ -128,8 +132,14 @@ type CalendarToolbarProps = {
   onSearch: (ticket: string) => void
 }
 
-// "Qué ver" only filters the month: the week and the day show the agenda as before.
-function CalendarToolbar({ summary, view, filter, onViewChange, onFilterChange, onSearch }: CalendarToolbarProps) {
+function CalendarToolbar({
+  summary,
+  view,
+  filter,
+  onViewChange,
+  onFilterChange,
+  onSearch,
+}: CalendarToolbarProps) {
   return (
     <div className="mt-space-lg flex flex-col gap-space-md">
       {summary && <p className="text-body-md font-bold text-on-surface-variant">{summary}</p>}
@@ -153,8 +163,13 @@ const ORDERS_OPTIONS = [
   { value: 'finished', label: 'Terminados' },
 ] as const
 
-// Pedidos adds the choice the orders screen had: in the workshop or finished.
-function ShowFilter({ filter, onChange }: { filter: CalendarFilter; onChange: (filter: CalendarFilter) => void }) {
+function ShowFilter({
+  filter,
+  onChange,
+}: {
+  filter: CalendarFilter
+  onChange: (filter: CalendarFilter) => void
+}) {
   return (
     <>
       <SegmentedControl
